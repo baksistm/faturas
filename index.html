@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kohler Faturas</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            --neon: #7efca3;
+            --bg1: #020617;
+            --bg2: #000;
+            --panel: rgba(0, 0, 0, 0.78);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: 'Poppins', system-ui, Segoe UI, Roboto, Arial;
+            background: linear-gradient(135deg, var(--bg1), #001);
+            color: var(--neon);
+        }
+
+        .wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 1400px;
+            border-radius: 12px;
+            padding: 18px;
+            background: var(--panel);
+            border: 1px solid rgba(126, 252, 163, 0.08);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px
+        }
+
+        header h1 {
+            font-family: 'Share Tech Mono', monospace;
+            color: #bfffd5;
+            margin: 0;
+            font-size: 20px;
+            letter-spacing: 1px
+        }
+
+        .login-panel {
+            max-width: 420px;
+            margin: 36px auto;
+            padding: 22px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 255, 150, 0.06)
+        }
+
+        .login-panel input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            background: #000;
+            border: 1px solid rgba(126, 252, 163, 0.15);
+            color: var(--neon);
+            margin-top: 8px
+        }
+
+        .btn {
+            background: var(--neon);
+            color: #001;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .tabs button {
+            background: transparent;
+            border: 1px solid rgba(126, 252, 163, 0.08);
+            padding: 8px 10px;
+            border-radius: 8px;
+            color: var(--neon);
+            cursor: pointer
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px
+        }
+
+        .panel {
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 10px;
+            border: 1px solid rgba(126, 252, 163, 0.04)
+        }
+
+        .info {
+            background: rgba(0, 255, 150, 0.03);
+            padding: 10px;
+            border-radius: 6px;
+            color: #ccffdf
+        }
+
+        iframe {
+            width: 100%;
+            height: 70vh;
+            border-radius: 8px;
+            border: 1px solid rgba(126, 252, 163, 0.06);
+            background: white
+        }
+
+        .hidden {
+            display: none
+        }
+
+        /* Relatórios */
+        .report-container {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start
+        }
+
+        .report-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center
+        }
+
+        .report-right {
+            flex: 1;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            justify-content: center
+        }
+
+        .toolbtn {
+            background: transparent;
+            border: 1px solid rgba(126, 252, 163, 0.08);
+            padding: 6px 8px;
+            border-radius: 6px;
+            color: var(--neon);
+            cursor: pointer
+        }
+
+        .color-input {
+            width: 36px;
+            height: 28px;
+            border-radius: 6px;
+            border: 1px solid rgba(126, 252, 163, 0.08);
+            cursor: pointer
+        }
+
+        .sheet-wrap {
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+            display: inline-block
+        }
+
+        table.sheet {
+            border-collapse: collapse;
+            font-family: 'Poppins', sans-serif;
+            color: #222;
+            background: #fff
+        }
+
+        table.sheet td,
+        table.sheet th {
+            border: 1px solid #e2e6ea;
+            padding: 8px;
+            min-width: 110px;
+            min-height: 28px;
+            vertical-align: top
+        }
+
+        table.sheet th {
+            background: #f6f9fb;
+            font-weight: 600
+        }
+
+        td.cell {
+            outline: none
+        }
+
+        footer {
+            margin-top: 14px;
+            text-align: center;
+            color: #9fffbf;
+            opacity: 0.8;
+            font-size: 13px
+        }
+
+        /* Tooltip info */
+        #infoBtn {
+            background: transparent;
+            border: none;
+            color: var(--neon);
+            font-size: 20px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        #infoPopup {
+            position: absolute;
+            right: 0;
+            top: 28px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid rgba(126, 252, 163, 0.2);
+            border-radius: 8px;
+            padding: 10px;
+            color: #bfffd5;
+            font-size: 13px;
+            line-height: 1.4;
+            width: 190px;
+            display: none;
+            z-index: 10;
+        }
+
+        #infoPopup::before {
+            content: "";
+            position: absolute;
+            top: -8px;
+            right: 12px;
+            border-width: 0 8px 8px 8px;
+            border-style: solid;
+            border-color: transparent transparent rgba(0, 0, 0, 0.9) transparent;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="app">
+            <header>
+                <h1>Kohler Faturas</h1>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <button id="infoBtn" title="Informações">?</button>
+                    <div id="infoPopup">
+                        <b>Almah:</b> acesso condomínio<br>
+                        <b>Celesc:</b> energia<br>
+                        <b>Betha:</b> lixo<br>
+                        <b>Sul:</b> água
+                    </div>
+                    <div id="welcome" style="color:#9fffbf;opacity:0.8;">Faça login</div>
+                    <button id="logoutBtn" class="btn hidden" onclick="doLogout()">Sair</button>
+                </div>
+            </header>
+
+            <!-- LOGIN -->
+            <div id="loginPanel" class="login-panel">
+                <div style="text-align:center;margin-bottom:8px"><strong>🔒 Acesse sua conta</strong></div>
+                <input id="loginUser" placeholder="Usuário" />
+                <input id="loginPass" type="password" placeholder="Senha" />
+                <div style="display:flex;gap:8px;margin-top:12px;justify-content:center">
+                    <button class="btn" onclick="doLogin()">Entrar</button>
+                </div>
+                <p id="loginError" style="color:#ff8b8b;text-align:center;margin-top:10px;display:none">Usuário ou senha
+                    inválidos</p>
+            </div>
+
+            <!-- CONTEÚDO -->
+            <div id="appContent" class="hidden">
+                <div
+                    style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:12px;flex-wrap:wrap">
+                    <div class="tabs">
+                        <button onclick="openTab('almah')">Almah Condos</button>
+                        <button onclick="openTab('celesc')">CELESC</button>
+                        <button onclick="openTab('betha')">Betha Cidadão</button>
+                        <button onclick="openTab('sul')">Sul Saneamentos</button>
+                        <button onclick="openTab('reports')" id="reportsTabBtn">Relatórios</button>
+                    </div>
+                </div>
+
+                <!-- PAINÉIS -->
+                <div id="almah" class="panel hidden">
+                    <div class="info"><b>CPF:</b> 866.084.529-34<br><b>Senha:</b> Bak33542772</div>
+                    <iframe src="https://app.almahcondos.com.br/index.aspx"></iframe>
+                </div>
+
+                <div id="celesc" class="panel hidden">
+                    <div class="info"><b>E-mail:</b> adrianakellerkohler@gmail.com<br><b>Senha:</b> 33542772.GK</div>
+                    <iframe src="https://conecte.celesc.com.br/autenticacao/login"></iframe>
+                </div>
+
+                <div id="betha" class="panel hidden">
+                    <div class="info"><b>CPF:</b> 005.209.969.50</div>
+                    <iframe src="https://e-gov.betha.com.br/cdweb/03114-520/contribuinte/main.faces"></iframe>
+                </div>
+
+                <div id="sul" class="panel hidden">
+                    <div class="info"><b>CPF:</b> 866.084.529-34<br><b>Casa Marrom:</b> 29415<br><b>Casa Amarela:</b>
+                        29024</div>
+                    <iframe src="https://av-ss.waterfy.net/sign_up"></iframe>
+                </div>
+
+                <!-- RELATÓRIOS -->
+                <div id="reports" class="panel hidden">
+                    <div class="toolbar">
+                        <select id="reportSite" class="toolbtn" onchange="changeReportSite()">
+                            <option value="almah">Almah Condos</option>
+                            <option value="celesc">CELESC</option>
+                            <option value="betha">Betha Cidadão</option>
+                            <option value="sul">Sul Saneamentos</option>
+                        </select>
+                        <button class="toolbtn" onclick="formatCmd('bold')"><b>B</b></button>
+                        <button class="toolbtn" onclick="formatCmd('italic')"><i>I</i></button>
+                        <button class="toolbtn" onclick="formatCmd('underline')"><u>U</u></button>
+                        <input type="color" id="fontColor" class="color-input" onchange="applyFontColor(this.value)"
+                            title="Cor da fonte" />
+                        <input type="color" id="hlColor" class="color-input" onchange="applyHighlight(this.value)"
+                            title="Marca-texto" />
+                        <button class="toolbtn" onclick="addColumn()">+ Coluna</button>
+                        <button class="toolbtn" onclick="addRow()">+ Linha</button>
+                        <button class="toolbtn" onclick="exportPDF()">Gerar PDF</button>
+                    </div>
+
+                    <div class="report-container">
+                        <div class="report-left">
+                            <h3 id="reportTitle" style="color:#bfffd5;margin-bottom:8px;">Relatório - Almah Condos</h3>
+                            <div class="sheet-wrap">
+                                <table id="sheet" class="sheet">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Coluna 1</th>
+                                            <th>Coluna 2</th>
+                                            <th>Coluna 3</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sheetBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="report-right">
+                            <iframe id="reportIframe" src="https://app.almahcondos.com.br/index.aspx"></iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <footer>© Kohler Faturas | 2025</footer>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const USERS = { Bruno: 'Bak33542772', Gerson: '33542772', Adriana: '33542772', Priscila: '33542772' };
+        let LOGGED = null;
+        function doLogin() {
+            const u = document.getElementById('loginUser').value.trim();
+            const p = document.getElementById('loginPass').value.trim();
+            const err = document.getElementById('loginError');
+            if (USERS[u] && USERS[u] === p) {
+                LOGGED = u;
+                document.getElementById('loginPanel').classList.add('hidden');
+                document.getElementById('appContent').classList.remove('hidden');
+                document.getElementById('welcome').textContent = `${LOGGED}`;
+                document.getElementById('logoutBtn').classList.remove('hidden');
+                openTab('almah');
+                initSheet(3, 3);
+            } else {
+                err.style.display = 'block'; setTimeout(() => err.style.display = 'none', 2200);
+            }
+        }
+        function doLogout() {
+            LOGGED = null;
+            document.getElementById('loginPanel').classList.remove('hidden');
+            document.getElementById('appContent').classList.add('hidden');
+            document.getElementById('loginUser').value = '';
+            document.getElementById('loginPass').value = '';
+            document.getElementById('welcome').textContent = 'Faça login';
+            document.getElementById('logoutBtn').classList.add('hidden');
+        }
+        function openTab(id) {
+            ['almah', 'celesc', 'betha', 'sul', 'reports'].forEach(k => {
+                const el = document.getElementById(k);
+                if (el) el.classList.add('hidden');
+            });
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function initSheet(cols = 3, rows = 3) {
+            const sheetBody = document.getElementById('sheetBody');
+            sheetBody.innerHTML = '';
+            for (let r = 0; r < rows; r++) {
+                const tr = document.createElement('tr');
+                const th = document.createElement('th'); th.textContent = r + 1; tr.appendChild(th);
+                for (let c = 0; c < cols; c++) { const td = document.createElement('td'); td.className = 'cell'; td.contentEditable = 'true'; tr.appendChild(td); }
+                sheetBody.appendChild(tr);
+            }
+        }
+        function formatCmd(cmd) { document.execCommand(cmd, false, null); }
+        function applyFontColor(c) { document.execCommand('foreColor', false, c); }
+        function applyHighlight(c) { document.execCommand('hiliteColor', false, c); }
+        function addColumn() {
+            const head = document.querySelector('#sheet thead tr');
+            const th = document.createElement('th');
+            th.textContent = `Coluna ${head.children.length}`;
+            head.appendChild(th);
+            document.querySelectorAll('#sheetBody tr').forEach(r => {
+                const td = document.createElement('td'); td.className = 'cell'; td.contentEditable = 'true'; r.appendChild(td);
+            });
+        }
+        function addRow() {
+            const sheetBody = document.getElementById('sheetBody');
+            const cols = document.querySelectorAll('#sheet thead th').length;
+            const tr = document.createElement('tr');
+            const th = document.createElement('th'); th.textContent = sheetBody.children.length + 1; tr.appendChild(th);
+            for (let i = 1; i < cols; i++) { const td = document.createElement('td'); td.className = 'cell'; td.contentEditable = 'true'; tr.appendChild(td); }
+            sheetBody.appendChild(tr);
+        }
+        function changeReportSite() {
+            const val = document.getElementById('reportSite').value;
+            const iframe = document.getElementById('reportIframe');
+            const title = document.getElementById('reportTitle');
+            let label = '';
+            if (val === 'almah') { iframe.src = 'https://app.almahcondos.com.br/index.aspx'; label = 'Almah Condos'; }
+            if (val === 'celesc') { iframe.src = 'https://conecte.celesc.com.br/autenticacao/login'; label = 'CELESC'; }
+            if (val === 'betha') { iframe.src = 'https://e-gov.betha.com.br/cdweb/03114-520/contribuinte/main.faces'; label = 'Betha Cidadão'; }
+            if (val === 'sul') { iframe.src = 'https://av-ss.waterfy.net/sign_up'; label = 'Sul Saneamentos'; }
+            title.textContent = `Relatório - ${label}`;
+        }
+        async function exportPDF() {
+            const site = document.getElementById('reportSite').value;
+            const nameMap = { almah: 'Almah Condos', celesc: 'CELESC', betha: 'Lixo Navegantes', sul: 'Sul Saneamentos' };
+            const siteName = nameMap[site] || 'Relatório';
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+            const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
+            pdf.setFillColor(7, 38, 86); pdf.rect(0, 0, pageW, 84, 'F');
+            pdf.setFillColor(255, 212, 0); pdf.triangle(pageW - 220, 0, pageW, 0, pageW, 84, 'F');
+            pdf.setTextColor(255, 255, 255);
+            pdf.setFontSize(18);
+            pdf.text(`RELATÓRIO - ${siteName}`, 28, 44);
+            pdf.setFontSize(10);
+            pdf.text(`${LOGGED || ''} • Kohler Faturas`, 28, 60);
+            const canvas = await html2canvas(document.querySelector('.sheet-wrap'), { scale: 2 });
+            const img = canvas.toDataURL('image/png');
+            const imgProps = pdf.getImageProperties(img);
+            const w = pageW - 56;
+            const h = (imgProps.height * w) / imgProps.width;
+            pdf.addImage(img, 'PNG', 28, 90, w, h);
+            pdf.setFontSize(9); pdf.setTextColor(90); pdf.text(`Gerado em: ${new Date().toLocaleString('pt-BR')}`, 28, pageH - 18);
+            pdf.save(`Relatorio_${siteName}.pdf`);
+        }
+
+        /* Tooltip info */
+        const infoBtn = document.getElementById('infoBtn');
+        const infoPopup = document.getElementById('infoPopup');
+        infoBtn.addEventListener('click', () => {
+            infoPopup.style.display = infoPopup.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Fecha o popup ao clicar fora dele
+        document.addEventListener('click', (e) => {
+            if (!infoBtn.contains(e.target) && !infoPopup.contains(e.target)) {
+                infoPopup.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>
